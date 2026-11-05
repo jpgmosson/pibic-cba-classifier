@@ -1,0 +1,30 @@
+# Configuração do experimento baseline do CBA sobre o Glass Identification, UCI id 42.
+#
+# Validação SEMIC (5 datasets da Tabela 1 de Liu, Hsu & Ma, 1998). 214 linhas,
+# 9 atributos numéricos (índice de refração e 8 óxidos), classe com 6 tipos de
+# vidro desbalanceados (76/70/29/17/13/9; não há tipo 4), sem ausentes. O Id foi
+# removido (vazamento: as linhas estão ordenadas por classe). Descrição e
+# decisões: datasets/glass/README.md e docs/VALIDACAO_SEMIC_5_Datasets.md.
+
+dataset_path: datasets/glass/glass.csv
+class_column: glass_type
+# Multiclasse sem classe de interesse (como no Iris): sem recall "positivo".
+
+feature_columns: [RI, Na, Mg, Al, Si, K, Ca, Ba, Fe]
+
+# Todos numéricos: igual-frequência em 3 faixas, ajustada só no treino de cada
+# dobra. Ba e Fe são zero na maioria das linhas; o discretizador colapsa faixas
+# vazias e registra o número efetivo de bins (A07).
+continuous_columns: [RI, Na, Mg, Al, Si, K, Ca, Ba, Fe]
+discretizar: true
+n_bins: 3
+
+# Parâmetros comuns da leva SEMIC, escolhidos a priori (uma única execução).
+min_support: 0.05
+min_confidence: 0.5
+max_antecedent_length: 3
+
+# Validação cruzada estratificada (divisão por linha: não há coluna de grupo).
+k_folds: 5
+seed: 42
+cb_variant: m1
