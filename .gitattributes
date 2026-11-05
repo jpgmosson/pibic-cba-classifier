@@ -9,6 +9,7 @@ datasets/**/*.doc    text eol=lf
 datasets/**/*.txt    text eol=lf
 datasets/**/*.md     text eol=lf
 datasets/**/*.py     text eol=lf
+datasets/**/*.dat    text eol=lf
 datasets/**/Index*   text eol=lf
 
 # Bancos binários nunca passam por conversão de quebra de linha.
