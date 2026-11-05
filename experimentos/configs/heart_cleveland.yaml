@@ -1,0 +1,32 @@
+# Configuração do experimento baseline do CBA sobre o Heart Disease (Cleveland),
+# UCI id 45.
+#
+# Validação SEMIC (5 datasets da Tabela 1 de Liu, Hsu & Ma, 1998). Corresponde à
+# linha "cleve" do paper (NÃO à linha "heart", que é o Statlog Heart). 297 linhas
+# (303 menos 6 com ca/thal ausente), 13 atributos (6 numéricos + 7 categóricos),
+# alvo binário (ausente 160; presente 137, num = 1 a 4). Descrição e decisões:
+# datasets/heart_cleveland/README.md e docs/VALIDACAO_SEMIC_5_Datasets.md.
+
+dataset_path: datasets/heart_cleveland/heart_cleveland.csv
+class_column: diagnosis
+# Classe de interesse para o recall "positivo": presença de doença cardíaca.
+positive_class: "presente"
+
+feature_columns: [age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal]
+
+# 6 atributos numéricos (ca = nº de vasos, 0 a 3) discretizados por
+# igual-frequência em 3 faixas, só no treino de cada dobra. Os 7 códigos
+# categóricos (sex, cp, fbs, restecg, exang, slope, thal) entram como categorias nativas.
+continuous_columns: [age, trestbps, chol, thalach, oldpeak, ca]
+discretizar: true
+n_bins: 3
+
+# Parâmetros comuns da leva SEMIC, escolhidos a priori (uma única execução).
+min_support: 0.05
+min_confidence: 0.5
+max_antecedent_length: 3
+
+# Validação cruzada estratificada (divisão por linha: não há coluna de grupo).
+k_folds: 5
+seed: 42
+cb_variant: m1
