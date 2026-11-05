@@ -1,0 +1,51 @@
+# Configuração do experimento baseline do CBA sobre o Breast Cancer Wisconsin
+# (Original), UCI id 15.
+#
+# Validação SEMIC (5 datasets da Tabela 1 de Liu, Hsu & Ma, 1998; linha "breast-w").
+# 683 linhas (699 menos 16 com Bare Nuclei ausente), 9 atributos ordinais de 1 a
+# 10, classe binária (2 = benigno, 444; 4 = maligno, 239). O código da amostra foi
+# removido. Descrição e decisões: datasets/breast_cancer_wisconsin/README.md e
+# docs/VALIDACAO_SEMIC_5_Datasets.md.
+
+dataset_path: datasets/breast_cancer_wisconsin/breast_cancer_wisconsin.csv
+class_column: diagnosis
+# Classe de interesse para o recall "positivo": 4 = maligno (minoritária).
+positive_class: "4"
+
+feature_columns:
+  - clump_thickness
+  - uniformity_cell_size
+  - uniformity_cell_shape
+  - marginal_adhesion
+  - single_epithelial_cell_size
+  - bare_nuclei
+  - bland_chromatin
+  - normal_nucleoli
+  - mitoses
+
+# Os 9 atributos são escalas numéricas de 1 a 10: tratados como contínuos e
+# discretizados por igual-frequência (3 faixas, só no treino de cada dobra). Muitos
+# valores se concentram em 1; o discretizador colapsa faixas vazias (A07).
+continuous_columns:
+  - clump_thickness
+  - uniformity_cell_size
+  - uniformity_cell_shape
+  - marginal_adhesion
+  - single_epithelial_cell_size
+  - bare_nuclei
+  - bland_chromatin
+  - normal_nucleoli
+  - mitoses
+discretizar: true
+n_bins: 3
+
+# Parâmetros comuns da leva SEMIC, escolhidos a priori (uma única execução).
+min_support: 0.05
+min_confidence: 0.5
+max_antecedent_length: 3
+
+# Validação cruzada estratificada (divisão por linha, como no paper; há linhas
+# repetidas, ver o README do dataset).
+k_folds: 5
+seed: 42
+cb_variant: m1
