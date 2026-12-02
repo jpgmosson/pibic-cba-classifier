@@ -41,31 +41,40 @@ clear:
   as the bolsista's contribution for the PIBIC report:
   - `association_rules.py` — support, confidence, lift, and transactional encoding
   - `discretization.py` — equal-frequency (quantile) discretization of continuous attributes
-  - `apriori.py` — Apriori frequent-itemset mining
-  - `fp_growth.py` — FP-Growth frequent-itemset mining (FP-Tree based alternative to Apriori)
+  - `discretization_mdl.py` — entropy/MDL discretization (Fayyad & Irani), as in the CBA paper; optional
+  - `apriori.py` — Apriori frequent-itemset mining (the one the classifier uses)
+  - `fp_growth.py` — FP-Growth frequent-itemset mining (FP-Tree based alternative to Apriori; used only for
+    cross-checking and benchmarks, not integrated into CBA-RG)
+  - `pruning.py` — pessimistic rule pruning; optional, off by default
   - `cba.py` — CBA-RG (rule generation) and CBA-CB (classifier building, M1 variant; M2 is a
     later-phase extension, not yet implemented)
+  - `cba_qs.py` — CBA-QS rule ordering (quality/simplicity score); implemented and unit-tested, but
+    frozen and not validated. Its comparison against classic CBA is postponed to 2027
 
 When asked to implement or fix the classifier itself, work in `fase2_implementacao/`, not
 `fase1_exploracao/`. It is fine to read `fase1_exploracao/` for reference on how pyARC approached a
 problem, but the `fase2_implementacao/` code must remain an independent implementation, not a copy.
 
-Branch `Baseline` corrects the classic CBA per the supervisor's technical review (`docs/Relatório 02 - Codigo CBA.docx`,
+`Baseline` is the working branch; `main` is what GitHub shows and is kept in sync with it. `Baseline` corrects the classic CBA per the supervisor's technical review (`docs/Relatório 02 - Codigo CBA.docx`,
 findings A01–A12): M1 minimum-error prefix cut, one consequent per antecedent, exact-fraction precedence,
 discretizer contracts (NaN rejected, degenerate cuts), group-aware CV (`group_column`), OOF predictions and
 auditable run artifacts (`experimentos/auditoria.py`). CBA-QS (`cba_qs.py`) is frozen there and not validated.
 
 Fase 1 (classic CBA baseline) is implemented and tested — see `tests/` for unit tests against a
-hand-verifiable artificial dataset, and `experimentos/` for the reproducible experiment runner used
-on the Iris dataset. The full 5-phase progression plan (baseline → controlled discretization/
+hand-verifiable artificial dataset, and `experimentos/` for the reproducible experiment runner. It was
+validated on five datasets from Table 1 of the CBA paper (German Credit, Glass, Breast Cancer, Heart
+Cleveland, Vehicle; see `docs/VALIDACAO_SEMIC_5_Datasets.md`). The full 5-phase progression plan (baseline → controlled discretization/
 threshold study → CBA-QS multicriteria rule selection → comparative evaluation → consolidation) is
 documented in `docs/PIBIC___João_e_Fábio.pdf`; only phase 1 is done so far.
 
-Other top-level directories:
+Other top-level paths:
+- `rodar.py` — short command-line entry point; only wraps `experimentos/runner.py`
 - `docs/` — the PIBIC review report and 5-phase progression plan (read before starting new phases)
-- `datasets/` — test datasets (`iris.csv`; keep `database.sqlite` out of the repo, it's redundant)
+- `datasets/` — `iris.csv`, `Pokemon.csv` and one folder per UCI dataset (raw files, CSV, README with
+  provenance and decisions, `preparar_csv.py`); keep `database.sqlite` out of the repo, it's redundant
 - `notebooks/` — Jupyter notebooks for exploration/visualization
-- `tests/` — unit tests for `fase2_implementacao/`, using a small hand-computable artificial dataset
+- `tests/` — unit tests on a small hand-computable artificial dataset, plus runner, dataset and Table 1
+  reproduction tests
 - `experimentos/` — experiment runner (`runner.py`), YAML configs, and result logs; separate from
   `tests/` (unit tests) and `fase2_implementacao/` (pure implementation, no experiment/dataset logic)
 
@@ -73,6 +82,10 @@ Other top-level directories:
 
 - Python 3.13 virtualenv at `.venv/`. Dependencies are pinned in `requirements.txt` (pandas, numpy,
   pyyaml, pytest) — install with `pip install -r requirements.txt`.
-- Run tests with `pytest tests/`. Run the Iris experiment end-to-end with
-  `python -m experimentos.runner --config experimentos/configs/iris.yaml`.
+- Run tests with `pytest tests/`.
+- `python rodar.py` lists the datasets; `python rodar.py glass` runs one (runner options can follow the
+  name); `python rodar.py tabela1` reproduces and checks Table 1 of the partial report. For any other
+  config: `python -m experimentos.runner --config <yaml>`.
+- Running a dataset appends a line to the versioned `experimentos/resultados/resumo.csv`; `tabela1`
+  writes nothing.
 - No linter or build tooling is configured yet.
